@@ -1,0 +1,156 @@
+*codeowners.txt*  Git CODEOWNERS integration for Neovim
+
+==============================================================================
+CONTENTS                                                  *codeowners-contents*
+
+    1. Introduction ................................ |codeowners-introduction|
+    2. Requirements ................................ |codeowners-requirements|
+    3. Installation ................................ |codeowners-installation|
+    4. Usage ....................................... |codeowners-usage|
+    5. Configuration ............................... |codeowners-configuration|
+    6. Functions ................................... |codeowners-functions|
+    7. Health Check ................................ |codeowners-health|
+
+==============================================================================
+1. INTRODUCTION                                       *codeowners-introduction*
+
+Codeowners is a Neovim plugin that integrates with Git's CODEOWNERS file to
+display the code owners for the current file. It can be used with statusline
+plugins like lualine to show ownership information directly in your editor.
+
+The plugin automatically finds and parses CODEOWNERS files in their standard
+locations:
+- Repository root: CODEOWNERS
+- .github directory: .github/CODEOWNERS  
+- docs directory: docs/CODEOWNERS
+
+==============================================================================
+2. REQUIREMENTS                                       *codeowners-requirements*
+
+- Neovim >= 0.5.0
+- Git repository with CODEOWNERS file
+- Lua support
+
+==============================================================================
+3. INSTALLATION                                       *codeowners-installation*
+
+Using lazy.nvim: >
+    {
+      'JonasGavenavicius/codeowners.nvim',
+      config = function()
+        require('codeowners').setup()
+      end
+    }
+<
+
+Using packer.nvim: >
+    use {
+      'JonasGavenavicius/codeowners.nvim',
+      config = function()
+        require('codeowners').setup()
+      end
+    }
+<
+
+Using vim-plug: >
+    Plug 'JonasGavenavicius/codeowners.nvim'
+<
+
+==============================================================================
+4. USAGE                                                     *codeowners-usage*
+
+The plugin provides a function that returns the formatted code owners for the
+current file. This is primarily designed to be used with statusline plugins.
+
+Lualine integration: >
+    require('lualine').setup {
+      sections = {
+        lualine_c = {
+          'filename',
+          require('codeowners').codeowners
+        }
+      }
+    }
+<
+
+The function returns a string with an emoji and formatted owner names:
+- Single owner: "👥 username"
+- Multiple owners (≤3): "👥 user1,user2,user3"  
+- Many owners (>3): "👥 user1 +2"
+- No owners: "" (empty string)
+
+==============================================================================
+5. CONFIGURATION                                     *codeowners-configuration*
+
+The plugin can be customized with various options:
+
+Default configuration: >
+    require('codeowners').setup({
+      icon = '👥',          -- Icon to display
+      show_icon = true,     -- Whether to show the icon
+      max_owners = 3,       -- Max owners before truncating
+      separator = ',',      -- Separator between owner names
+    })
+<
+
+Configuration examples: >
+    -- Minimal setup (uses defaults)
+    require('codeowners').setup()
+    
+    -- Custom icon and separator
+    require('codeowners').setup({
+      icon = '🔒',
+      separator = ' | ',
+      max_owners = 5
+    })
+    
+    -- Text only, no icon
+    require('codeowners').setup({
+      show_icon = false
+    })
+<
+
+==============================================================================
+6. FUNCTIONS                                             *codeowners-functions*
+
+                                                        *codeowners.codeowners()*
+codeowners.codeowners()
+    Returns the formatted code owners for the current file as a string.
+    
+    Return: ~
+        string: Formatted owners with emoji prefix, or empty string if no
+                owners are found.
+
+                                                            *codeowners.setup()*
+codeowners.setup({opts})
+    Initialize the plugin with optional configuration.
+    
+    Parameters: ~
+        {opts} (table|nil): Configuration options
+        
+    Configuration options: ~
+        {icon} (string): Icon to display (default: '👥')
+        {show_icon} (boolean): Whether to show icon (default: true)
+        {max_owners} (number): Max owners before truncating (default: 3)
+        {separator} (string): Separator between owners (default: ',')
+
+                                                        *codeowners.get_config()*
+codeowners.get_config()
+    Get the current plugin configuration.
+    
+    Return: ~
+        table: Current configuration options
+
+==============================================================================
+7. HEALTH CHECK                                             *codeowners-health*
+
+Run `:checkhealth codeowners` to verify your setup. The health check will:
+
+- Verify Neovim version compatibility (>= 0.5)
+- Check that git executable is available
+- Confirm you're inside a git repository
+- Locate CODEOWNERS files in standard locations
+- Test basic plugin functionality
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
